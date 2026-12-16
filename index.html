@@ -1624,6 +1624,7 @@
         let staffMembers = defaultStaffMembers.map(item => ({ ...item }));
         let activeStaffIndex = 0;
         let editingStaffIndex = 0;
+        let isUploadingStaffPhoto = false;
         let isDraggingStaffPhoto = false;
         let dragStartX = 0;
         let dragStartY = 0;
@@ -1708,17 +1709,18 @@
                 const response = await fetch(endpoint, { method: 'POST', body: formData });
                 if (!response.ok) {
                     const errBody = await response.json().catch(() => ({}));
-                    throw new Error(errBody?.error?.message || 'Gagal mengunggah ke Cloudinary.');
+                    console.warn('Cloudinary upload error, beralih ke kompresi lokal:', errBody?.error?.message || response.status);
+                    return await compressImageFile(file, 960, 0.85);
                 }
                 const result = await response.json();
                 if (result?.secure_url && result.secure_url.startsWith('https://')) {
                     return result.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
                 }
             }
-            return await compressImageFile(file, 1280, 0.85);
+            return await compressImageFile(file, 960, 0.85);
         }
 
-        function compressImageFile(file, maxWidth = 1280, quality = 0.85) {
+        function compressImageFile(file, maxWidth = 960, quality = 0.85) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (ev) => {
@@ -1734,7 +1736,7 @@
                         canvas.width = w;
                         canvas.height = h;
                         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        let dataUrl = file.type === 'image/png'
+                        const dataUrl = file.type === 'image/png'
                             ? canvas.toDataURL('image/png')
                             : canvas.toDataURL('image/webp', quality);
                         resolve(dataUrl);
@@ -1937,7 +1939,7 @@
         }
 
         // =====================================================================
-        // BAGIAN 3: RENDER GALERI SISWA (MASONRY KIRI KE KANAN & GRID SERAGAM)
+        // BAGIAN 3: RENDER GALERI SISWA (MASONRY KIRI KE KANAN + SERAGAM)
         // =====================================================================
         function getMasonryColumnCount() {
             if (window.innerWidth >= 1024) return 3;
@@ -1984,7 +1986,6 @@
                         ` : ''}
                     </div>
 
-                    <!-- Tanggal & Judul Gambar di Bawah Gambar -->
                     <div class="pt-3 flex items-baseline justify-between gap-3 pointer-events-none">
                         <div class="min-w-0">
                             <span class="block text-[10px] font-light uppercase tracking-[0.22em] text-slate-400">
@@ -2013,7 +2014,6 @@
                 const cols = getMasonryColumnCount();
                 const buckets = Array.from({ length: cols }, () => []);
 
-                // Distribusi item secara berurutan dari kiri ke kanan (idx % cols)
                 visibleItems.forEach((item, idx) => {
                     buckets[idx % cols].push(buildGalleryCardHTML(item, canManage));
                 });
@@ -3067,7 +3067,7 @@
                     loginLockedUntil = Date.now() + 30000;
                     failedLoginAttempts = 0;
                 }
-                errBox.textContent = 'Username atau password tidak sesuai. Silakan periksa kembali kredensial Anda.';
+                errBox.textContent = 'Username atau password tidak sesuai.';
                 errBox.classList.remove('hidden');
                 return;
             }
@@ -3133,21 +3133,53 @@
 
         document.getElementById('staff-input-file')?.addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
-            const m = staffMembers[editingStaffIndex];
+            const targetIdx = editingStaffIndex;
+            const m = staffMembers[targetIdx];
             if (!file || !m) return;
+
             const spinner = document.getElementById('staff-upload-spinner');
-            spinner?.classList.remove('hidden');
+            const submitBtn = document.querySelector('#staff-manager-form button[type="submit"]');
+            isUploadingStaffPhoto = true;
+            if (spinner) {
+                spinner.textContent = 'Memproses & mengunggah foto...';
+                spinner.classList.remove('hidden');
+            }
+            if (submitBtn) submitBtn.disabled = true;
+
             try {
+                // Tampilkan pratinjau instan di layar sebelum unggah selesai
+                const instantPreview = await compressImageFile(file, 720, 0.85);
+                if (staffMembers[targetIdx]) {
+                    staffMembers[targetIdx].photoUrl = instantPreview;
+                    if (editingStaffIndex === targetIdx) {
+                        renderStaffPreviewSlot();
+                        renderStaffManagerList();
+                    }
+                    renderStaffSection();
+                }
+
+                // Unggah ke Cloudinary (atau gunakan hasil kompresi lokal jika gagal)
                 const uploadedUrl = await uploadImageToCloudinary(file, 'smpm17laren/guru');
-                m.photoUrl = uploadedUrl;
-                document.getElementById('staff-input-photo-url').value = uploadedUrl.startsWith('https://') ? uploadedUrl : '';
-                renderStaffPreviewSlot();
-                renderStaffSection();
+                if (staffMembers[targetIdx]) {
+                    staffMembers[targetIdx].photoUrl = uploadedUrl;
+                    if (editingStaffIndex === targetIdx) {
+                        const urlInput = document.getElementById('staff-input-photo-url');
+                        if (urlInput) {
+                            urlInput.value = uploadedUrl.startsWith('https://') ? uploadedUrl : '';
+                        }
+                        renderStaffPreviewSlot();
+                        renderStaffManagerList();
+                    }
+                    renderStaffSection();
+                    setUnsavedState(true);
+                }
                 showToast('Foto potret guru berhasil dimuat!');
             } catch (err) {
-                showToast(err.message || 'Gagal mengunggah foto guru.');
+                showToast(err.message || 'Gagal memproses foto guru.');
             } finally {
+                isUploadingStaffPhoto = false;
                 spinner?.classList.add('hidden');
+                if (submitBtn) submitBtn.disabled = false;
             }
         });
 
@@ -3168,6 +3200,10 @@
 
         document.getElementById('staff-manager-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (isUploadingStaffPhoto) {
+                showToast('Tunggu sebentar, foto masih diproses...');
+                return;
+            }
             const m = staffMembers[editingStaffIndex];
             if (!m) return;
             m.name = document.getElementById('staff-input-name').value.trim();
@@ -3175,6 +3211,10 @@
             m.subject = document.getElementById('staff-input-subject').value.trim();
             m.quote = document.getElementById('staff-input-quote').value.trim();
             m.accent = document.getElementById('staff-input-color').value || '#4F46E5';
+            const urlFieldVal = document.getElementById('staff-input-photo-url').value.trim();
+            if (urlFieldVal && isSafeImageSource(urlFieldVal)) {
+                m.photoUrl = urlFieldVal;
+            }
             m.photoScale = Number(document.getElementById('staff-input-scale').value) || 100;
             m.photoX = Number(document.getElementById('staff-input-x').value) || 0;
             m.photoY = Number(document.getElementById('staff-input-y').value) || 0;
@@ -3454,7 +3494,8 @@
                     if (snap.exists()) {
                         const data = snap.data();
                         siteConfig = { ...siteConfig, ...data };
-                        if (Array.isArray(data.staffMembers) && data.staffMembers.length > 0) {
+                        const staffModalOpen = !document.getElementById('staff-manager-modal')?.classList.contains('hidden');
+                        if (!staffModalOpen && !isUploadingStaffPhoto && Array.isArray(data.staffMembers) && data.staffMembers.length > 0) {
                             staffMembers = data.staffMembers;
                             renderStaffSection();
                         }
