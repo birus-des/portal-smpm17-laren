@@ -1060,7 +1060,8 @@
                     <form id="portal-login-form" class="space-y-8">
                         <div class="underline-input-group">
                             <label for="portal-username" class="block text-[12px] font-semibold uppercase tracking-widest text-[#111827] mb-1">Username / Email Resmi</label>
-                            <input type="text" id="portal-username" required="" autocomplete="username" placeholder="admin atau ipm" class="underline-input">
+                            <input type="text" id="portal-username" required="" autocomplete="username" placeholder="admin atau email resmi" class="underline-input">
+                            <p class="mt-2 text-xs text-slate-500">Username akan menggunakan domain @auth.smpm17laren.sch.id.</p>
                         </div>
 
                         <div class="underline-input-group">
@@ -3306,15 +3307,18 @@
             }
 
             const userInput = document.getElementById('portal-username').value.trim();
+            const firebaseEmail = userInput.includes('@')
+                ? userInput
+                : `${userInput}@auth.smpm17laren.sch.id`;
             const passInput = document.getElementById('portal-password').value;
             await initDefaultCredentialHashes();
 
             let ok = false;
             let verifiedRole = selectedLoginTab;
 
-            if (auth && userInput.includes('@')) {
+            if (auth && userInput) {
                 try {
-                    const res = await signInWithEmailAndPassword(auth, userInput, passInput);
+                    const res = await signInWithEmailAndPassword(auth, firebaseEmail, passInput);
                     currentFirebaseUser = res.user;
                     if (db) {
                         const roleSnap = await getDoc(doc(db, 'artifacts', appId, 'users', res.user.uid, 'profile', 'main'));
