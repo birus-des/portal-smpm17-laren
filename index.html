@@ -1119,7 +1119,7 @@
                     </div>
                 </div>
 
-                <div class="grid sm:grid-cols-2 gap-3">
+                <div class="grid sm:grid-cols-3 gap-3">
                     <div>
                         <label for="art-author" class="block text-xs font-semibold text-slate-700 mb-1">Nama Penulis</label>
                         <input type="text" id="art-author" required="" placeholder="Nama lengkap siswa" class="w-full px-3.5 py-2 text-sm rounded-[6px] border border-slate-300">
@@ -1127,6 +1127,10 @@
                     <div>
                         <label for="art-author-role" class="block text-xs font-semibold text-slate-700 mb-1">Kelas / Jabatan IPM</label>
                         <input type="text" id="art-author-role" placeholder="Contoh: Kelas VIII-A / PR IPM" class="w-full px-3.5 py-2 text-sm rounded-[6px] border border-slate-300">
+                    </div>
+                    <div>
+                        <label for="art-event-date" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kegiatan</label>
+                        <input type="date" id="art-event-date" required="" class="w-full px-3.5 py-2 text-sm rounded-[6px] border border-slate-300 bg-white">
                     </div>
                 </div>
 
@@ -1165,7 +1169,7 @@
             <button type="button" data-close-modal="gallery-upload-modal" aria-label="Tutup" class="absolute top-5 right-5 w-9 h-9 rounded-[6px] bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
                 <iconify-icon icon="ph:x" class="text-base pointer-events-none"></iconify-icon>
             </button>
-            <h3 class="text-xl font-black text-[#0f172a]">Unggah Foto Galeri Siswa</h3>
+            <h3 id="gallery-modal-heading" class="text-xl font-black text-[#0f172a]">Unggah Foto Galeri Siswa</h3>
             <p class="text-xs text-slate-600 mt-1">Dokumentasi kegiatan siswa otomatis tersimpan ke penyimpanan awan Cloudinary.</p>
 
             <form id="gallery-upload-form" class="space-y-4 mt-4">
@@ -1175,7 +1179,7 @@
                 </div>
                 <div>
                     <label for="gal-date" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kegiatan</label>
-                    <input type="text" id="gal-date" required="" class="w-full px-3.5 py-2 text-sm rounded-[6px] border border-slate-300">
+                    <input type="date" id="gal-date" required="" class="w-full px-3.5 py-2 text-sm rounded-[6px] border border-slate-300 bg-white">
                 </div>
                 <div>
                     <label for="gal-desc" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Singkat</label>
@@ -1193,7 +1197,7 @@
                 <div id="gal-image-preview-box" class="hidden h-36 rounded-[6px] overflow-hidden border border-slate-200">
                     <img id="gal-image-preview" src="" alt="Pratinjau Galeri" class="w-full h-full object-cover">
                 </div>
-                <button type="submit" class="sticky bottom-0 z-10 w-full bg-[#1e293b] hover:bg-[#2563eb] text-white font-bold py-3 rounded-[6px] text-sm transition">
+                <button type="submit" id="gallery-submit-btn" class="sticky bottom-0 z-10 w-full bg-[#1e293b] hover:bg-[#2563eb] text-white font-bold py-3 rounded-[6px] text-sm transition">
                     Simpan ke Galeri Siswa
                 </button>
             </form>
@@ -1508,6 +1512,7 @@
                 id: 'news-1',
                 title: 'Opini Pelajar IPM: Membangun Budaya Literasi Digital Sejak Bangku SMP',
                 category: 'ipm',
+                eventDate: '2026-11-05',
                 date: '05 November 2026',
                 author: 'Aulia Putri Ramadhani',
                 authorRole: 'Kelas VIII-A / Bidang PIP PR IPM',
@@ -1519,6 +1524,7 @@
                 id: 'news-2',
                 title: 'Siswa SMP Muhammadiyah 17 Laren Raih Juara Olimpiade Sains Tingkat Kabupaten',
                 category: 'prestasi',
+                eventDate: '2026-11-11',
                 date: '11 November 2026',
                 author: 'Muhammad Farhan Al-Fatih',
                 authorRole: 'Kelas VIII-B / Tim Olimpiade IPA',
@@ -1530,6 +1536,7 @@
                 id: 'news-3',
                 title: 'Semarak Fortasi & Pembukaan Tahun Ajaran Baru Bersama PR IPM',
                 category: 'kegiatan',
+                eventDate: '2026-10-22',
                 date: '22 Oktober 2026',
                 author: 'Nabila Zahra Khairunnisa',
                 authorRole: 'Kelas IX-A / Ketua Umum PR IPM',
@@ -1548,6 +1555,7 @@
             {
                 id: 'gal-1',
                 title: 'Praktikum Sains & Eksperimen IPA',
+                eventDate: '2026-11-10',
                 date: '10 November 2026',
                 orientation: 'landscape',
                 desc: 'Siswa melaksanakan praktikum IPA terpadu bersama guru pembimbing.',
@@ -1556,6 +1564,7 @@
             {
                 id: 'gal-2',
                 title: 'Pelantikan & Raker PR IPM',
+                eventDate: '2026-11-02',
                 date: '02 November 2026',
                 orientation: 'portrait',
                 desc: 'Pengurus Ikatan Pelajar Muhammadiyah menyusun program literasi pelajar.',
@@ -1564,6 +1573,7 @@
             {
                 id: 'gal-3',
                 title: 'Literasi Digital Lab Komputer',
+                eventDate: '2026-10-25',
                 date: '25 Oktober 2026',
                 orientation: 'square',
                 desc: 'Pembelajaran informatika dan persiapan Asesmen Nasional di Lab Komputer.',
@@ -1572,6 +1582,7 @@
             {
                 id: 'gal-4',
                 title: 'Kajian & Tadarus Masjid At-Taqwa',
+                eventDate: '2026-10-18',
                 date: '18 Oktober 2026',
                 orientation: 'portrait',
                 desc: 'Pembiasaan shalat berjamaah dan tadarus Al-Qur\'an warga sekolah.',
@@ -1580,6 +1591,7 @@
             {
                 id: 'gal-5',
                 title: 'Latihan Tapak Suci Putera Muhammadiyah',
+                eventDate: '2026-10-09',
                 date: '09 Oktober 2026',
                 orientation: 'landscape',
                 desc: 'Pembinaan fisik, mental, dan sportivitas seni bela diri Tapak Suci.',
@@ -1588,6 +1600,7 @@
             {
                 id: 'gal-6',
                 title: 'Kepanduan Hizbul Wathan',
+                eventDate: '2026-10-01',
                 date: '01 Oktober 2026',
                 orientation: 'portrait',
                 desc: 'Kegiatan perkemahan dan latihan kepemimpinan kepanduan Hizbul Wathan.',
@@ -1598,6 +1611,7 @@
         let galleryExpanded = false;
         let galleryLayoutMode = 'masonry'; // 'masonry' | 'grid'
         let currentLightboxIndex = 0;
+        let editingGalleryId = null;
         let uploadedGalleryImageData = '';
         let isUploadingGalleryImage = false;
         let uploadedHeroImageData = '';
@@ -1670,6 +1684,33 @@
         // =====================================================================
         // UTILITAS KEAMANAN, SANITASI & CLOUDINARY
         // =====================================================================
+        function getTodayISO() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function formatTanggalID(isoStr, fallbackText = '') {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return fallbackText || '-';
+            const [y, m, d] = isoStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function getSortableTime(item) {
+            if (item?.eventDate && /^\d{4}-\d{2}-\d{2}$/.test(item.eventDate)) {
+                return new Date(item.eventDate + 'T00:00:00').getTime();
+            }
+            if (typeof item?.createdAt === 'number') return item.createdAt;
+            if (item?.createdAt?.toMillis) return item.createdAt.toMillis();
+            if (typeof item?.updatedAt === 'number') return item.updatedAt;
+            return 0;
+        }
+
+        function sortByEventDateDesc(items) {
+            return [...items].sort((a, b) => getSortableTime(b) - getSortableTime(a));
+        }
+
         function escapeHTML(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -2014,16 +2055,24 @@
                         <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" loading="lazy" onerror="this.src='https://placehold.co/1280x800/1e293b/fdf8f3?text=Galeri+Siswa'" class="galeri-card-img pointer-events-none">
 
                         ${canManage ? `
-                            <button type="button" data-action="delete-gallery" data-id="${escapeHTML(item.id)}" title="Hapus Foto" class="absolute top-3 left-3 z-20 w-8 h-8 rounded-[6px] bg-rose-600 text-white flex items-center justify-center text-xs shadow">
-                                <iconify-icon icon="ph:trash" class="pointer-events-none"></iconify-icon>
-                            </button>
+                            <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
+                                <button type="button" data-action="edit-gallery" data-id="${escapeHTML(item.id)}" title="Edit Deskripsi &amp; Tanggal" class="w-8 h-8 rounded-[6px] bg-white/95 hover:bg-blue-50 text-[#1e293b] border border-slate-200 flex items-center justify-center text-xs shadow">
+                                    <iconify-icon icon="ph:pencil-simple" class="pointer-events-none"></iconify-icon>
+                                </button>
+                                <button type="button" data-action="delete-gallery" data-id="${escapeHTML(item.id)}" title="Hapus Foto" class="w-8 h-8 rounded-[6px] bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center text-xs shadow">
+                                    <iconify-icon icon="ph:trash" class="pointer-events-none"></iconify-icon>
+                                </button>
+                            </div>
+                        ` : ''}
+                        ${canManage && !item.eventDate ? `
+                            <span class="absolute top-3 right-3 z-20 px-2 py-0.5 rounded-[4px] bg-amber-400/95 text-slate-900 text-[9px] font-bold uppercase tracking-wider shadow pointer-events-none">Belum ada tanggal</span>
                         ` : ''}
                     </div>
 
                     <div class="pt-3 flex items-baseline justify-between gap-3 pointer-events-none">
                         <div class="min-w-0">
                             <span class="block text-[10px] font-light uppercase tracking-[0.22em] text-slate-400">
-                                ${escapeHTML(item.date || '')}
+                                ${escapeHTML(item.eventDate ? formatTanggalID(item.eventDate, item.date) : (item.date || ''))}
                             </span>
                             <h3 class="text-xs sm:text-[13px] font-light tracking-wide text-neutral-800 group-hover:text-[#2563eb] transition mt-0.5 truncate">
                                 ${escapeHTML(item.title)}
@@ -2482,6 +2531,7 @@
             const catInput = document.getElementById('art-category');
             const authorInput = document.getElementById('art-author');
             const roleInput = document.getElementById('art-author-role');
+            const eventDateInput = document.getElementById('art-event-date');
             const excerptInput = document.getElementById('art-excerpt');
             const urlInput = document.getElementById('art-image-url');
             const previewBox = document.getElementById('art-image-preview-box');
@@ -2496,6 +2546,7 @@
                 catInput.value = articleToEdit.category || 'ipm';
                 authorInput.value = articleToEdit.author || '';
                 roleInput.value = articleToEdit.authorRole || '';
+                if (eventDateInput) eventDateInput.value = articleToEdit.eventDate || getTodayISO();
                 excerptInput.value = articleToEdit.excerpt || '';
                 if (quillEditor) quillEditor.root.innerHTML = sanitizeRichArticleHTML(articleToEdit.content || '');
                 urlInput.value = articleToEdit.image && !articleToEdit.image.startsWith('data:image/') ? articleToEdit.image : '';
@@ -2510,6 +2561,7 @@
                 catInput.value = 'ipm';
                 authorInput.value = currentRole === 'ipm' ? 'PR IPM SMPM 17 Laren' : 'Admin SMPM 17 Laren';
                 roleInput.value = currentRole === 'ipm' ? 'Kelas VIII-A / PR IPM' : 'Humas Sekolah';
+                if (eventDateInput) eventDateInput.value = getTodayISO();
                 excerptInput.value = '';
                 urlInput.value = '';
                 if (quillEditor) quillEditor.setText('');
@@ -2972,20 +3024,61 @@
                     renderGaleriSiswa();
                     break;
                 case 'open-gallery-upload': {
+                    editingGalleryId = null;
                     isUploadingGalleryImage = false;
                     uploadedGalleryImageData = '';
-                    const submitBtn = document.querySelector('#gallery-upload-form button[type="submit"]');
+                    const heading = document.getElementById('gallery-modal-heading');
+                    const submitBtn = document.getElementById('gallery-submit-btn');
                     const fileInp = document.getElementById('gal-image-file');
+                    if (heading) heading.textContent = 'Unggah Foto Galeri Siswa';
+                    if (submitBtn) {
+                        submitBtn.textContent = 'Simpan ke Galeri Siswa';
+                        submitBtn.disabled = false;
+                    }
                     document.getElementById('gal-upload-spinner')?.classList.add('hidden');
-                    if (submitBtn) submitBtn.disabled = false;
                     if (fileInp) fileInp.disabled = false;
 
                     document.getElementById('gal-title').value = '';
-                    document.getElementById('gal-date').value = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                    document.getElementById('gal-date').value = getTodayISO();
                     document.getElementById('gal-desc').value = '';
                     document.getElementById('gal-image-url').value = '';
                     if (fileInp) fileInp.value = '';
                     document.getElementById('gal-image-preview-box')?.classList.add('hidden');
+                    openModalById('gallery-upload-modal');
+                    break;
+                }
+                case 'edit-gallery': {
+                    const galId = actionBtn.getAttribute('data-id');
+                    const item = galleryItems.find(g => g.id === galId);
+                    if (!item) break;
+                    editingGalleryId = item.id;
+                    isUploadingGalleryImage = false;
+                    uploadedGalleryImageData = item.image || '';
+                    const heading = document.getElementById('gallery-modal-heading');
+                    const submitBtn = document.getElementById('gallery-submit-btn');
+                    const fileInp = document.getElementById('gal-image-file');
+                    const prevBox = document.getElementById('gal-image-preview-box');
+                    const prevImg = document.getElementById('gal-image-preview');
+                    if (heading) heading.textContent = 'Edit Deskripsi & Tanggal Foto';
+                    if (submitBtn) {
+                        submitBtn.textContent = 'Simpan Perubahan';
+                        submitBtn.disabled = false;
+                    }
+                    document.getElementById('gal-upload-spinner')?.classList.add('hidden');
+                    if (fileInp) {
+                        fileInp.value = '';
+                        fileInp.disabled = false;
+                    }
+                    document.getElementById('gal-title').value = item.title || '';
+                    document.getElementById('gal-date').value = item.eventDate || getTodayISO();
+                    document.getElementById('gal-desc').value = item.desc || '';
+                    document.getElementById('gal-image-url').value = item.image && !item.image.startsWith('data:image/') ? item.image : '';
+                    if (prevBox && prevImg && isSafeImageSource(item.image)) {
+                        prevImg.src = item.image;
+                        prevBox.classList.remove('hidden');
+                    } else if (prevBox) {
+                        prevBox.classList.add('hidden');
+                    }
                     openModalById('gallery-upload-modal');
                     break;
                 }
@@ -3452,6 +3545,7 @@
             const finalImage = uploadedArticleImageData ||
                 (isSafeImageSource(urlVal) ? urlVal : 'https://placehold.co/1200x1200/1e293b/fdf8f3?text=Artikel+Siswa+SMPM+17');
 
+            const eventDate = document.getElementById('art-event-date')?.value || getTodayISO();
             const payload = {
                 title,
                 category,
@@ -3460,7 +3554,8 @@
                 excerpt,
                 content: sanitizeRichArticleHTML(rawHtml),
                 image: finalImage,
-                date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
+                eventDate,
+                date: formatTanggalID(eventDate),
                 updatedAt: Date.now()
             };
 
@@ -3470,18 +3565,22 @@
                 if (db && currentFirebaseUser && !editingArticleId.startsWith('news-')) {
                     try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'news_articles', editingArticleId), payload); } catch {}
                 }
+                newsItems = sortByEventDateDesc(newsItems);
                 showToast('Artikel berhasil diperbarui.');
             } else {
-                const newArt = { id: `news-local-${Date.now()}`, ...payload };
+                const createPayload = { ...payload, createdAt: Date.now() };
+                const newArt = { id: `news-local-${Date.now()}`, ...createPayload };
                 newsItems.unshift(newArt);
+                newsItems = sortByEventDateDesc(newsItems);
                 if (db && currentFirebaseUser) {
                     try {
-                        const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'news_articles'), payload);
+                        const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'news_articles'), createPayload);
                         newArt.id = ref.id;
                     } catch {}
                 }
                 localStorage.removeItem(ARTICLE_DRAFT_KEY);
-                currentArticleIndex = 0;
+                currentArticleIndex = newsItems.findIndex(n => n.id === newArt.id);
+                if (currentArticleIndex < 0) currentArticleIndex = 0;
                 showToast('Artikel siswa berhasil diterbitkan!');
             }
 
@@ -3497,26 +3596,43 @@
                 return;
             }
             const title = document.getElementById('gal-title').value.trim();
-            const date = document.getElementById('gal-date').value.trim();
+            const eventDate = document.getElementById('gal-date').value || getTodayISO();
+            const date = formatTanggalID(eventDate);
             const desc = document.getElementById('gal-desc').value.trim();
             const urlVal = document.getElementById('gal-image-url').value.trim();
             const finalImage = uploadedGalleryImageData ||
                 (isSafeImageSource(urlVal) ? urlVal : 'https://placehold.co/1280x800/1e293b/fdf8f3?text=Galeri+Siswa');
 
-            const payload = { title, date, desc, image: finalImage, updatedAt: Date.now() };
-            const newGal = { id: `gal-local-${Date.now()}`, ...payload };
-            galleryItems.unshift(newGal);
+            const payload = { title, eventDate, date, desc, image: finalImage, updatedAt: Date.now() };
 
-            if (db && currentFirebaseUser) {
-                try {
-                    const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gallery_items'), payload);
-                    newGal.id = ref.id;
-                } catch {}
+            if (editingGalleryId) {
+                const idx = galleryItems.findIndex(g => g.id === editingGalleryId);
+                if (idx !== -1) galleryItems[idx] = { ...galleryItems[idx], ...payload };
+                if (db && currentFirebaseUser && !editingGalleryId.startsWith('gal-')) {
+                    try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gallery_items', editingGalleryId), payload); } catch {}
+                }
+                galleryItems = sortByEventDateDesc(galleryItems);
+                editingGalleryId = null;
+                closeModalById('gallery-upload-modal');
+                renderGaleriSiswa();
+                showToast('Deskripsi & tanggal foto berhasil diperbarui!');
+            } else {
+                const createPayload = { ...payload, createdAt: Date.now() };
+                const newGal = { id: `gal-local-${Date.now()}`, ...createPayload };
+                galleryItems.unshift(newGal);
+                galleryItems = sortByEventDateDesc(galleryItems);
+
+                if (db && currentFirebaseUser) {
+                    try {
+                        const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gallery_items'), createPayload);
+                        newGal.id = ref.id;
+                    } catch {}
+                }
+
+                closeModalById('gallery-upload-modal');
+                renderGaleriSiswa();
+                showToast('Foto berhasil ditambahkan ke Galeri Siswa!');
             }
-
-            closeModalById('gallery-upload-modal');
-            renderGaleriSiswa();
-            showToast('Foto berhasil ditambahkan ke Galeri Siswa!');
         });
 
         // Submit SPMB
@@ -3651,8 +3767,7 @@
                     const cloudArticles = [];
                     snapshot.forEach(d => cloudArticles.push({ id: d.id, ...d.data() }));
                     if (cloudArticles.length > 0) {
-                        cloudArticles.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                        newsItems = [...cloudArticles, ...defaultNewsData];
+                        newsItems = sortByEventDateDesc([...cloudArticles, ...defaultNewsData]);
                         renderSplitArticle(0);
                     }
                 }, () => {});
@@ -3661,8 +3776,7 @@
                     const cloudGal = [];
                     snapshot.forEach(d => cloudGal.push({ id: d.id, ...d.data() }));
                     if (cloudGal.length > 0) {
-                        cloudGal.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                        galleryItems = [...cloudGal, ...defaultGalleryData];
+                        galleryItems = sortByEventDateDesc([...cloudGal, ...defaultGalleryData]);
                         renderGaleriSiswa();
                     }
                 }, () => {});
@@ -3675,6 +3789,8 @@
             await initDefaultCredentialHashes();
             applySiteConfigToDOM();
             applyRoleUI();
+            newsItems = sortByEventDateDesc(newsItems);
+            galleryItems = sortByEventDateDesc(galleryItems);
             renderSplitArticle(0);
             renderGaleriSiswa();
             renderStaffSection();
