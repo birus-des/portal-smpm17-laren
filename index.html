@@ -1432,7 +1432,7 @@
     ====================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // 1. KONFIGURASI CLOUDINARY AKTIF
@@ -1488,6 +1488,45 @@
         let quillEditor = null;
         let draftSaveTimer = null;
         const ARTICLE_DRAFT_KEY = 'smpm17_wysiwyg_draft_v2';
+        const PORTAL_SESSION_KEY = 'smpm17_portal_session_v1';
+
+        function savePortalSession(role, rememberMe) {
+            try {
+                const payload = JSON.stringify({ role, savedAt: Date.now() });
+                localStorage.removeItem(PORTAL_SESSION_KEY);
+                sessionStorage.removeItem(PORTAL_SESSION_KEY);
+                if (rememberMe) {
+                    localStorage.setItem(PORTAL_SESSION_KEY, payload);
+                } else {
+                    sessionStorage.setItem(PORTAL_SESSION_KEY, payload);
+                }
+            } catch {
+                // Abaikan jika storage dibatasi
+            }
+        }
+
+        function loadPortalSession() {
+            try {
+                const raw = localStorage.getItem(PORTAL_SESSION_KEY) || sessionStorage.getItem(PORTAL_SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && (parsed.role === 'admin' || parsed.role === 'ipm')) {
+                    return parsed.role;
+                }
+            } catch {
+                // Abaikan jika JSON tidak valid
+            }
+            return null;
+        }
+
+        function clearPortalSession() {
+            try {
+                localStorage.removeItem(PORTAL_SESSION_KEY);
+                sessionStorage.removeItem(PORTAL_SESSION_KEY);
+            } catch {
+                // Abaikan
+            }
+        }
         const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
 
         const DEFAULT_PORTAL_CREDENTIALS = {
@@ -3137,6 +3176,7 @@
                 case 'logout-portal':
                     currentRole = null;
                     isVisitorPreviewMode = false;
+                    clearPortalSession();
                     setUnsavedState(false);
                     if (spmbUnsubscribe) {
                         spmbUnsubscribe();
@@ -3239,6 +3279,8 @@
             failedLoginAttempts = 0;
             currentRole = selectedLoginTab;
             isVisitorPreviewMode = false;
+            const rememberMe = Boolean(document.getElementById('login-remember-me')?.checked);
+            savePortalSession(currentRole, rememberMe);
             clearLoginInputs();
             closeModalById('portal-login-modal');
             applyRoleUI();
@@ -3772,6 +3814,39 @@
                     }
                 }, () => {});
 
+                onAuthStateChanged(auth, async (user) => {
+                    currentFirebaseUser = user;
+                    if (user && !user.isAnonymous) {
+                        let resolvedRole = loadPortalSession();
+                        if (db) {
+                            try {
+                                const roleSnap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
+                                if (roleSnap.exists() && (roleSnap.data().role === 'admin' || roleSnap.data().role === 'ipm')) {
+                                    resolvedRole = roleSnap.data().role;
+                                }
+                            } catch {
+                                // Pertahankan peran sesi jika profil belum dibaca
+                            }
+                        }
+                        if (resolvedRole === 'admin' || resolvedRole === 'ipm') {
+                            currentRole = resolvedRole;
+                            isVisitorPreviewMode = false;
+                            applyRoleUI();
+                            if (currentRole === 'admin') {
+                                subscribeSpmbAdminInbox();
+                            }
+                        }
+                    } else if ((!user || user.isAnonymous) && !loadPortalSession() && currentRole !== null) {
+                        currentRole = null;
+                        isVisitorPreviewMode = false;
+                        applyRoleUI();
+                    }
+                });
+
+                if (currentRole === 'admin') {
+                    subscribeSpmbAdminInbox();
+                }
+
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'gallery_items'), (snapshot) => {
                     const cloudGal = [];
                     snapshot.forEach(d => cloudGal.push({ id: d.id, ...d.data() }));
@@ -3787,6 +3862,10 @@
 
         async function bootstrap() {
             await initDefaultCredentialHashes();
+            const restoredRole = loadPortalSession();
+            if (restoredRole) {
+                currentRole = restoredRole;
+            }
             applySiteConfigToDOM();
             applyRoleUI();
             newsItems = sortByEventDateDesc(newsItems);
